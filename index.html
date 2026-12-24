@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a chess alarm clock</title>
+<meta name="claude:search" content="A step-by-step maker guide to building a chess alarm clock on an ESP32 touchscreen that rings until a chess puzzle is solved and replays real chess.com games. Readers get the parts list, see how it was built, download the code as a ZIP, and view or copy each file. Plain white DIY tutorial page with pixel-style headings and screen pictures.">
+<meta name="description" content="An ESP32 alarm clock that keeps ringing until you solve a chess puzzle, and replays your real chess.com games in the background.">
+<meta property="og:title" content="Build a chess alarm clock">
+<meta property="og:description" content="An ESP32 alarm clock that keeps ringing until you solve a chess puzzle, and replays your real chess.com games in the background.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kitscreates.github.io/chess-alarm-clock-guide/">
+<meta property="og:image" content="https://kitscreates.github.io/chess-alarm-clock-guide/screen-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiny5&text=0123456789&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--bg:#FFFFFF;--ink:#1A1A1A;--quiet:#5E5E5E;--line:#BDBDBD;--button:#E6E6E6;--button-hover:#D6D6D6;--warn:#B42318}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{color:var(--quiet)}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(5vw,18px)}
+h1,h2,h3{font-family:Tiny5,"Pixelify Sans",Nunito,system-ui,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0;color:#739455}
+h1{font-size:clamp(40px,7vw,58px);letter-spacing:.005em}
+h2{font-size:clamp(28px,4.4vw,36px);margin-top:64px}
+h3{font-size:22px;margin-top:34px}
+p{margin:12px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:#F1F1F1;padding:1px 5px;overflow-wrap:anywhere}
+.by{display:flex;align-items:center;gap:14px;padding-top:34px;font-weight:700;font-size:15px}
+.by img{width:42px;height:auto;flex:none}
+.by span{color:var(--quiet);font-weight:600}
+.hero h1{margin-top:18px}
+.lede{font-size:clamp(18px,2.3vw,20px);max-width:62ch;margin-top:16px}
+.ctas{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:28px}
+.btn{font:inherit;font-weight:800;font-size:17px;border:0;background:var(--button);color:var(--ink);padding:12px 20px;min-height:48px;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--button-hover);color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn small{font-weight:600;opacity:.85}
+.btn.alt{font-size:15px;min-height:40px;padding:7px 12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.jump{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px;font-weight:700;font-size:16px}
+.wide{max-width:780px;margin:0 auto;padding:0 max(5vw,18px)}
+.board{margin:30px auto 0;padding:0;max-width:520px}
+.board svg{display:block;width:100%;height:auto}
+.board figcaption{font-size:15px;color:var(--quiet);margin-top:6px}
+.board figcaption b{color:var(--ink)}
+.scr{opacity:0;animation:cycle 16s infinite}
+.scr:nth-of-type(1){animation-delay:0s}.scr:nth-of-type(2){animation-delay:4s}.scr:nth-of-type(3){animation-delay:8s}.scr:nth-of-type(4){animation-delay:12s}
+@keyframes cycle{0%{opacity:0}3%{opacity:1}25%{opacity:1}28%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.scr{animation:none}.scr:nth-of-type(1){opacity:1}}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:18px 0 0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:52px;margin:0 0 18px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:-9px;font-family:Tiny5,"Pixelify Sans",sans-serif;font-weight:700;font-size:28px;color:var(--quiet);width:36px;text-align:right}
+ul.list{padding-left:22px;margin:14px 0}
+ul.list>li{margin:0 0 10px}
+.url{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.url code{font-size:14px;padding:6px 8px}
+figure.pic{margin:26px 0 0}
+figure.pic img{display:block;width:100%;height:auto}
+.moods{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.moods li{font-size:14px;font-weight:700;line-height:1.3}
+.moods img{display:block;width:100%;height:auto;margin-bottom:5px}
+.moods.looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:600px){.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.moods.looks{grid-template-columns:minmax(0,1fr)}}
+figure.pic figcaption{font-size:15px;color:var(--quiet);margin-top:6px}
+footer{margin-top:72px;padding:28px 0 48px;font-size:15px;color:var(--quiet)}
+footer .made{display:flex;align-items:center;gap:12px;font-family:Tiny5,"Pixelify Sans",sans-serif;font-weight:700;font-size:24px;color:var(--ink)}
+footer .made img{width:28px;height:auto}
+@media (max-width:600px){body{font-size:16px}ol.steps>li{padding-left:40px}ol.steps>li::before{width:28px;font-size:24px}h2{margin-top:52px}.by img{width:38px}}
+.note{font-size:15px;color:var(--quiet)}
+.files{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}
+.files li{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px 14px;padding:8px 0}
+.files span{flex:1}.files b{display:block;font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.btn.alt{min-height:44px;flex:none}
+.viewer{margin-top:18px;border:1px solid var(--line)}
+.viewer header{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#F1F1F1}
+.viewer header b{flex:1;font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.viewer pre{margin:0;padding:14px;max-height:440px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="by"><img src="logo.svg" alt="A green chess pawn with a clock for a head"><div>by <a href="https://www.instagram.com/kitscreates/">@kitscreates</a></div></div>
+  <h1>Build a chess alarm clock</h1>
+  <p class="lede">I made my boyfriend an alarm clock that keeps ringing until he solves a chess puzzle! In the background, it replays his real chess.com games. Here's how to make your own :)</p>
+  <div class="ctas">
+    <button class="btn dl" type="button">Download everything <small>· ZIP</small></button>
+    <div class="note dlmsg" role="status"></div>
+  </div>
+</header>
+
+<div class="wide">
+  <figure class="board">
+    <svg viewBox="0 0 920 610" role="img" aria-label="The 5-inch touchscreen board, cycling through the clock, the alarm puzzle, the good morning screen and the alarm list">
+      <defs><filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+      <rect x="50" y="572" width="820" height="24" fill="#000000" opacity=".18" filter="url(#soft)"/>
+      <rect x="10" y="10" width="900" height="570" fill="#2A2A2D"/>
+      <rect x="10" y="10" width="900" height="5" fill="#55555B"/><rect x="10" y="575" width="900" height="5" fill="#111113"/>
+      <g fill="#FFFFFF" stroke="#111113" stroke-width="4"><circle cx="32" cy="32" r="9"/><circle cx="888" cy="32" r="9"/><circle cx="32" cy="558" r="9"/><circle cx="888" cy="558" r="9"/></g>
+      <rect x="50" y="45" width="820" height="500" fill="#0B0B0C"/>
+      <g>
+        <image class="scr" href="screen-home.png" x="60" y="55" width="800" height="480"/>
+        <image class="scr" href="screen-ring.png" x="60" y="55" width="800" height="480"/>
+        <image class="scr" href="screen-done.png" x="60" y="55" width="800" height="480"/>
+        <image class="scr" href="screen-alarms.png" x="60" y="55" width="800" height="480"/>
+      </g>
+    </svg>
+  </figure>
+</div>
+
+<main class="wrap">
+  <nav class="jump" aria-label="On this page">
+    <a href="#parts">Get the parts</a><a href="#built">How it was built</a><a href="#code">Get the code</a><a href="#upload">Upload it</a><a href="#setup">Set it up</a><a href="#yours">Make it yours</a><a href="#trouble">Troubleshooting</a>
+  </nav>
+  <p>The download has the program for the clock, the chess pieces and the tools for changing them. The chess pieces and logo in it are SVG files that you can swap for your own.</p>
+
+  <h2 id="parts">1. Get the parts</h2>
+  <ul class="list">
+    <li>An ESP32 with a display. I used the Elecrow CrowPanel 5.0", model DIS07050H (<a href="https://www.elecrow.com/esp32-display-5-inch-hmi-display-rgb-tft-lcd-touch-screen-support-lvgl.html">see it at Elecrow</a>), which is an ESP32-S3 with an 800 × 480 touchscreen built in. You can use any ESP32 and any display. The code is set up for mine, so with different parts you'll need to change the pins, screen size and display code to match.</li>
+    <li>A small speaker. My board has an amplifier built in, so the speaker plugs straight into its 2-pin SPK connector. Check that the plug fits before you buy.</li>
+    <li>A USB data cable that fits the board. Some cheap cables only charge and can't carry data.</li>
+    <li>A computer (Windows, Mac or Linux) to put the program on it, and WiFi for the time, the daily puzzle and the games.</li>
+  </ul>
+
+  <h2 id="built">2. How it was built</h2>
+  <h3>The design</h3>
+  <p>I wanted it to feel like chess.com, so the board, buttons and dark background use similar colours. The home screen is a real 8 × 8 chess board, with squares exactly 60 pixels wide, so eight rows fill the screen from top to bottom.</p>
+  <h3>The chess pieces</h3>
+  <p>You can use any chess pieces you like. Each one is its own SVG file in the <code>design/pieces</code> folder, so you can recolour the ones in the download or swap in a completely different set. <a href="#yours">Make it yours</a> shows you how.</p>
+  <h3>The games in the background</h3>
+  <p>The clock uses chess.com's public API to download a player's finished games. All it needs is a username. It plays the latest game first, one move a second, then works backwards through the older ones. When someone loses, their king falls over.</p>
+  <p>It checks for new games once an hour. Without WiFi, it plays four games that are built in.</p>
+  <h3>The puzzles</h3>
+  <p>The alarm uses chess.com's daily puzzle. The API gives the position and the solution. The clock works out every legal move itself, using a small chess rules engine.</p>
+  <p>Once the daily puzzle is solved, or if it can't download, the alarm uses one of 3,000 puzzles from Lichess's free library. They're stored on the clock and take two or three moves each. The "Play puzzles" button on the home screen uses the same ones.</p>
+  <h3>The alarm</h3>
+  <p>It rings at your chosen volume. When you touch a piece to start solving, it drops to volume 2 so you can think, but it doesn't stop until the puzzle is solved.</p>
+  <p>Holding a finger still on the screen for 5 seconds stops it, and it gives up by itself after 30 minutes.</p>
+  <h2 id="code">3. Get the code</h2>
+  <p>The ZIP has everything, including the puzzles, fonts and pieces. You can also read or copy the main files here.</p>
+  <p><button class="btn dl" type="button">Download everything <small>· ZIP</small></button></p>
+  <div class="note dlmsg" role="status"></div>
+  <ul class="files">
+    <li><span><b>src/config.h</b>The settings you're most likely to change: words, volume and timings</span><button class="btn alt" type="button" data-file="src/config.h" aria-label="View src/config.h">View</button></li>
+    <li><span><b>src/main.cpp</b>Every screen, the alarms, touch and the puzzles</span><button class="btn alt" type="button" data-file="src/main.cpp" aria-label="View src/main.cpp">View</button></li>
+    <li><span><b>src/games.cpp</b>Downloads the games and daily puzzle from chess.com</span><button class="btn alt" type="button" data-file="src/games.cpp" aria-label="View src/games.cpp">View</button></li>
+    <li><span><b>src/replay.h</b>Turns chess.com's game files into moves</span><button class="btn alt" type="button" data-file="src/replay.h" aria-label="View src/replay.h">View</button></li>
+    <li><span><b>src/rules.h</b>The chess rules, used for the daily puzzle</span><button class="btn alt" type="button" data-file="src/rules.h" aria-label="View src/rules.h">View</button></li>
+    <li><span><b>src/gfx.cpp</b>Draws text, buttons and pieces</span><button class="btn alt" type="button" data-file="src/gfx.cpp" aria-label="View src/gfx.cpp">View</button></li>
+    <li><span><b>src/panel.cpp</b>Sends the picture to the display without flicker</span><button class="btn alt" type="button" data-file="src/panel.cpp" aria-label="View src/panel.cpp">View</button></li>
+    <li><span><b>src/sound.cpp</b>The alarm melody and sound effects</span><button class="btn alt" type="button" data-file="src/sound.cpp" aria-label="View src/sound.cpp">View</button></li>
+    <li><span><b>src/net.cpp</b>WiFi, the phone setup page and time zones</span><button class="btn alt" type="button" data-file="src/net.cpp" aria-label="View src/net.cpp">View</button></li>
+    <li><span><b>platformio.ini</b>The board's settings for PlatformIO</span><button class="btn alt" type="button" data-file="platformio.ini" aria-label="View platformio.ini">View</button></li>
+    <li><span><b>tools/build_assets.py</b>Packs the fonts, pieces, logo and puzzles for the clock</span><button class="btn alt" type="button" data-file="tools/build_assets.py" aria-label="View tools/build_assets.py">View</button></li>
+    <li><span><b>design/pieces/white-knight.svg</b>One of the 12 chess pieces, ready to edit or swap out</span><button class="btn alt" type="button" data-file="design/pieces/white-knight.svg" aria-label="View design/pieces/white-knight.svg">View</button></li>
+    <li><span><b>tools/build_alarm.py</b>Turns a sound file into the alarm</span><button class="btn alt" type="button" data-file="tools/build_alarm.py" aria-label="View tools/build_alarm.py">View</button></li>
+  </ul>
+  <div class="viewer" id="viewer" hidden><header><b id="vname"></b><button class="btn alt" type="button" id="vcopy">Copy</button></header><pre id="vtext" tabindex="0"></pre></div>
+
+  <h2 id="upload">4. Upload it to the clock</h2>
+  <ol class="steps">
+    <li>Unzip the download. On Windows, right-click it and choose "Extract All".</li>
+    <li>Install VS Code from <a href="https://code.visualstudio.com">code.visualstudio.com</a>. Open its Extensions tab, search for <code>PlatformIO IDE</code> and install it. Restart VS Code when it asks.</li>
+    <li>Choose File › Open Folder and open the <code>chess-alarm-clock</code> folder, the one with <code>platformio.ini</code> in it.</li>
+    <li>Plug the speaker into the SPK connector, then connect the board to your computer.</li>
+    <li>Click Upload, the arrow in the bar at the bottom. The first time takes several minutes, because it downloads the ESP32 tools. Copying the program over then takes about 2 to 3 minutes.</li>
+    <li>When it says "SUCCESS", the clock restarts and asks for your WiFi.</li>
+  </ol>
+
+  <h2 id="setup">5. Set it up</h2>
+  <ol class="steps">
+    <li>On your phone, join the WiFi network called "Chess Clock". Pick your home WiFi and your time zone on the page that opens. No page? Open <code>192.168.4.1</code> in your phone's browser.</li>
+    <li>On the clock, tap the gear, then "Change" next to Chess.com. Type a username and tap "Save". The games appear once they've downloaded.</li>
+    <li>Go back and tap "Set alarm". Slide the wheels to a time and tap the green button. You can have up to 10 alarms, and each one rings every day until you switch it off.</li>
+    <li>Tap the gear, then "Test alarm", to hear it and try the puzzle before you rely on it.</li>
+  </ol>
+  <p>The clock has no battery, so keep it plugged in. Your alarms and settings are saved if the power goes out, and the time comes back over WiFi.</p>
+
+  <h2 id="yours">6. Make it yours</h2>
+  <p>To change the words or timings, edit <code>src/config.h</code> and upload again. For the art, you need <a href="https://www.python.org">Python</a>. Install the tools once by running this in the VS Code terminal:</p>
+  <div class="url"><code id="pip">pip install pillow resvg_py chess numpy pyserial</code><button class="btn alt" type="button" id="copyPip">Copy</button></div>
+  <ul class="list">
+    <li><b>Your logo.</b> The download has a placeholder that says "Your logo here". Replace <code>design/logo.svg</code> with your own SVG. It's shrunk to fit a space 72 × 118 pixels, so tall shapes work best.</li>
+    <li><b>The chess pieces.</b> Open the 12 SVGs in <code>design/pieces</code> in any drawing app to change them, or replace them with your own. Keep the same file names, such as <code>white-knight.svg</code>. Square drawings with a transparent background work best.</li>
+    <li><b>The alarm sound.</b> It comes with a simple melody. On a Mac, run <code>python3 tools/build_alarm.py your-sound.mp3</code> to use your own.</li>
+    <li><b>The messages.</b> "Good morning!" and the line under it are at the top of <code>src/config.h</code>.</li>
+  </ul>
+  <p>After changing the logo or pieces, run <code>python3 tools/build_assets.py</code>, then upload.</p>
+
+  <h2 id="trouble">Troubleshooting</h2>
+  <ul class="list">
+    <li><b>The upload can't find the board:</b> try another USB cable first. If that doesn't help, install the CH340 USB driver from <a href="https://www.wch-ic.com">wch-ic.com</a>.</li>
+    <li><b>The upload stops partway:</b> if you're using a USB hub, plug the board straight into the computer and upload again.</li>
+    <li><b>The screen stays black:</b> check the model number on the back of the board. The code is set up for the DIS07050H, so any other board or display needs its own pins and display settings in <code>src/panel.cpp</code> and <code>src/gfx.cpp</code>.</li>
+    <li><b>It says "Built-in game":</b> the games haven't downloaded yet. Check that WiFi is connected and the username is right in Settings.</li>
+    <li><b>A new game isn't showing:</b> the clock checks once an hour, and chess.com can take a while to list a game after it ends. Restarting the clock makes it check right away.</li>
+    <li><b>The alarm is silent:</b> check the plug in the SPK connector, then the volume. The speaker icon on the home screen opens it.</li>
+  </ul>
+</main>
+
+<footer class="wrap">
+  <div class="made"><img src="logo.svg" alt="">Made by kitscreates</div>
+  <p>Puzzles and built-in games come from the Lichess open database (CC0). The fonts on the clock are Fira Sans and Inter (SIL Open Font License). This project isn't affiliated with or endorsed by chess.com. Full credits are in <code>CREDITS.md</code> in the download.</p>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id), cache = {};
+  const load = name => cache[name] ??= fetch(name).then(r => { if (!r.ok) throw Error(name); return r.json(); }).catch(e => { delete cache[name]; throw e; });
+  const flash = (b, t) => { const was = b.dataset.was ??= b.textContent; b.textContent = t; setTimeout(() => b.textContent = was, 1800); };
+  const copy = async (b, el) => {
+    try { await navigator.clipboard.writeText(el.textContent); flash(b, "Copied"); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); flash(b, "Press Ctrl+C or ⌘C"); }
+  };
+  $("copyPip").addEventListener("click", () => copy($("copyPip"), $("pip")));
+  $("vcopy").addEventListener("click", () => copy($("vcopy"), $("vtext")));
+
+  for (const b of document.querySelectorAll("[data-file]")) b.addEventListener("click", async () => {
+    try {
+      const f = (await load("code.json")).find(x => x.path === b.dataset.file);
+      $("vname").textContent = f.path; $("vtext").textContent = f.text; $("vtext").scrollTop = 0;
+      $("viewer").hidden = false; b.closest("li").after($("viewer")); $("viewer").scrollIntoView({block: "nearest"});
+    } catch (e) { flash(b, "Try again"); }
+  });
+
+  const say = t => document.querySelectorAll(".dlmsg").forEach(m => m.textContent = t);
+  const zipLib = () => window.JSZip ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = no; document.head.append(s);
+  });
+  async function makeZip() {
+    const [a, b] = await Promise.all([load("code.json"), load("extra.json"), zipLib()]), z = new JSZip(), dir = z.folder("chess-alarm-clock");
+    for (const f of [...a, ...b]) f.b64 ? dir.file(f.path, f.b64, {base64: true}) : dir.file(f.path, f.text);
+    return z.generateAsync({type: "blob", compression: "DEFLATE"});
+  }
+  window.makeZip = makeZip;
+  const buttons = document.querySelectorAll(".dl");
+  for (const b of buttons) b.addEventListener("click", async () => {
+    buttons.forEach(x => x.disabled = true); say("Packing the files...");
+    try {
+      const [blob, downloads] = await Promise.all([makeZip(), window.claude?.use ? window.claude.use("downloads") : null]);
+      if (downloads) await downloads.save({filename: "chess-alarm-clock.zip", data: blob});
+      else if (window.claude?.use) { say("Downloads aren't available in this view. You can still view and copy the main files under \"Get the code\"."); return; }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "chess-alarm-clock.zip"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+      say("Saved as chess-alarm-clock.zip.");
+    } catch (e) { say(e?.code === "declined" ? "Download cancelled." : "The download didn't work. Please try again."); }
+    finally { buttons.forEach(x => x.disabled = false); }
+  });
+}
+</script>
+</body>
+</html>
